@@ -1,254 +1,194 @@
 #!/usr/bin/env python3
-"""Generate assets/activity.svg — a GitHub contribution activity card.
+"""Render assets/activity.svg from the public API.
 
-Self-contained: Python standard library only (no pip install in the workflow).
-Reads GITHUB_TOKEN from the environment and pulls the contribution calendar via
-the GitHub GraphQL API. The card is deterministic for the same input data, so
-the workflow's "commit if it changed" step stays quiet on unchanged days.
-
-Exit codes:
-    0  success (including a legitimate "0 contributions" result)
-    1  data source unavailable / invalid — do NOT overwrite a good SVG
+Runs on a schedule in GitHub Actions and commits the result when it changes,
+so the card on the profile stays current without depending on a third-party
+image service. Two blocks: recent public events, then the current public
+repos sorted by last push. Standard library only — no pip install needed.
 """
 
 import datetime as dt
-import html
 import json
 import os
+import os.path as p
 import sys
 import time
-import urllib.error
 import urllib.request
+from xml.sax.saxutils import escape
 
-USER = (
-    os.environ.get("ACTIVITY_USER")
-    or os.environ.get("GITHUB_ACTOR")
-    or "ms-seven"
-)
+USER = os.environ.get("GH_USER", "ms-seven")
 TOKEN = os.environ.get("GITHUB_TOKEN", "")
-OUT = os.environ.get("ACTIVITY_SVG") or os.path.normpath(
-    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "activity.svg")
-)
+API = "https://api.github.com"
+OUT = p.join(p.dirname(p.dirname(p.abspath(__file__))), "assets", "activity.svg")
 
-QUERY = """
-query($login: String!) {
-  user(login: $login) {
-    contributionsCollection {
-      contributionCalendar {
-        totalContributions
-        weeks {
-          contributionDays {
-            date
-            contributionCount
-            contributionLevel
-          }
-        }
-      }
-    }
-  }
-}
-"""
+# Palette aligned with the personal homepage (index.html).
+ACCENT = "#3fb950"   # --green
+CYAN = "#39d0d8"     # --cyan
+MUTED = "#93a1b8"    # --muted
+TEXT = "#e8edf5"     # --text
+CARD = "#070b16"     # --bg
+EDGE = "#1f3547"
+MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
 
-LEVEL_COLOR = {
-    "NONE": "#161b22",
-    "FIRST_QUARTILE": "#0e4429",
-    "SECOND_QUARTILE": "#006d32",
-    "THIRD_QUARTILE": "#26a641",
-    "FOURTH_QUARTILE": "#39d353",
-}
-LEVEL_BORDER = "#30363d"
-MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
-          "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+WIDTH = 880
+LEFT = 32
+TEXT_X = 50
+RIGHT = WIDTH - 28
+TOP = 40          # baseline of the first section label
+LINE = 27         # event row spacing
 
 
-def gql_once(query, variables):
+def get(path, tries=5):
     req = urllib.request.Request(
-        "https://api.github.com/graphql",
-        data=json.dumps({"query": query, "variables": variables}).encode("utf-8"),
+        API + path,
         headers={
-            "Authorization": "bearer " + TOKEN,
             "Accept": "application/vnd.github+json",
-            "Content-Type": "application/json",
-            "User-Agent": "ms-seven-activity-card",
+            "User-Agent": USER,
+            **({"Authorization": "token " + TOKEN} if TOKEN else {}),
         },
-        method="POST",
     )
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        payload = json.load(resp)
-    if "errors" in payload:
-        raise RuntimeError("GraphQL errors: " + json.dumps(payload["errors"])[:400])
-    data = payload.get("data") or {}
-    if data.get("user") is None:
-        raise RuntimeError("user not found (check ACTIVITY_USER / token scope)")
-    return data["user"]["contributionsCollection"]["contributionCalendar"]
-
-
-def gql(query, variables, tries=3):
     last = None
     for i in range(tries):
         try:
-            return gql_once(query, variables)
-        except Exception as exc:  # noqa: BLE001 - surface after retries
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return json.loads(r.read())
+        except Exception as exc:  # noqa: BLE001 - retry transient 5xx / timeouts
             last = exc
             if i + 1 < tries:
                 time.sleep(2 * (i + 1))
     raise last
 
 
-def parse_days(calendar):
-    """Flatten weeks into a date-sorted list of {date, count, level}."""
-    days = []
-    for week in calendar.get("weeks", []):
-        for d in week.get("contributionDays", []):
-            days.append({
-                "date": dt.date.fromisoformat(d["date"]),
-                "count": int(d["contributionCount"]),
-                "level": d["contributionLevel"],
-            })
-    days.sort(key=lambda x: x["date"])
-    return days
+def ago(ts):
+    if not ts:
+        return ""
+    then = dt.datetime.strptime(ts, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc)
+    secs = int((dt.datetime.now(dt.timezone.utc) - then).total_seconds())
+    for unit, size in (("d", 86400), ("h", 3600), ("m", 60)):
+        if secs >= size:
+            return "%d%s ago" % (secs // size, unit)
+    return "just now"
 
 
-def streaks(days):
-    today = dt.date.today()
-    # Current streak: start today, or yesterday if today is still empty.
-    idx = len(days) - 1
-    while idx >= 0 and days[idx]["date"] > today:  # skip future placeholder days
-        idx -= 1
-    if idx >= 0 and days[idx]["count"] == 0:
-        idx -= 1
-    current = 0
-    while idx >= 0 and days[idx]["count"] > 0:
-        current += 1
-        idx -= 1
+def describe(ev):
+    kind = ev["type"]
+    repo = ev.get("repo", {}).get("name", "")
+    repo = repo.split("/")[-1] if repo else repo  # events use full_name; show short name
+    payload = ev.get("payload", {}) or {}
+    if kind == "PushEvent":
+        n = len(payload.get("commits", []) or [])
+        return "pushed %d commit%s to %s" % (n, "" if n == 1 else "s", repo)
+    if kind == "WatchEvent":
+        return "starred " + repo
+    if kind == "ForkEvent":
+        return "forked " + repo
+    if kind == "CreateEvent":
+        return "created %s %s" % (payload.get("ref_type", "repository"), repo)
+    if kind == "PullRequestEvent":
+        return "%s a pull request in %s" % (payload.get("action", "opened"), repo)
+    if kind == "IssuesEvent":
+        return "%s an issue in %s" % (payload.get("action", "opened"), repo)
+    if kind == "ReleaseEvent":
+        return "published a release in " + repo
+    return "%s in %s" % (kind.replace("Event", "").lower(), repo)
 
-    longest = run = 0
-    for d in days:
-        if d["count"] > 0:
-            run += 1
-            longest = max(longest, run)
+
+def ellipsize(text, limit=58):
+    return text if len(text) <= limit else text[: limit - 1] + "\u2026"
+
+
+def build(events, repos, stamp):
+    y = TOP + 34
+    rows = []
+    for line, when in events:
+        rows.append((y, "event", line, when))
+        y += LINE
+    if not events:
+        rows.append((y, "empty", "nothing public yet", ""))
+        y += LINE
+
+    repo_label_y = y + 12
+    first_repo_y = repo_label_y + 30
+    height = (first_repo_y + 26 * max(len(repos) - 1, 0) + 26) if repos else repo_label_y + 30
+
+    out = [
+        '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d" '
+        'role="img" aria-label="recent GitHub activity">' % (WIDTH, height, WIDTH, height),
+        "  <defs>",
+        '    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0">',
+        '      <stop offset="0%%" stop-color="%s" stop-opacity="0.55"/>' % ACCENT,
+        '      <stop offset="100%%" stop-color="%s" stop-opacity="0"/>' % ACCENT,
+        "    </linearGradient>",
+        "  </defs>",
+        '  <rect x="0.5" y="0.5" width="%d" height="%d" rx="10" fill="%s" stroke="%s"/>'
+        % (WIDTH - 1, height - 1, CARD, EDGE),
+        '  <rect x="0.5" y="0.5" width="%d" height="1.5" rx="1" fill="url(#edge)"/>' % (WIDTH - 1),
+        '  <g font-family="%s">' % MONO,
+        '    <text x="%d" y="%d" font-size="11" letter-spacing="2.2" fill="%s">RECENT ACTIVITY</text>'
+        % (LEFT - 4, TOP, MUTED),
+        '    <text x="%d" y="%d" font-size="11" fill="%s" text-anchor="end">%s</text>'
+        % (RIGHT, TOP, MUTED, escape(stamp)),
+    ]
+
+    for row in rows:
+        if row[1] == "event":
+            yy, _kind, line, when = row
+            out.append('    <circle cx="%d" cy="%d" r="3" fill="%s"/>' % (LEFT, yy - 4, ACCENT))
+            out.append('    <text x="%d" y="%d" font-size="14" fill="%s">%s</text>' % (TEXT_X, yy, TEXT, escape(line)))
+            out.append('    <text x="%d" y="%d" font-size="11" fill="%s" text-anchor="end">%s</text>'
+                       % (RIGHT, yy, MUTED, escape(when)))
         else:
-            run = 0
-    return current, longest
+            yy, _kind, line, _ = row
+            out.append('    <text x="%d" y="%d" font-size="14" fill="%s">%s</text>' % (TEXT_X, yy, MUTED, escape(line)))
 
+    out.append('    <text x="%d" y="%d" font-size="11" letter-spacing="2.2" fill="%s">PUBLIC REPOS</text>'
+               % (LEFT - 4, repo_label_y, MUTED))
 
-def render(calendar, user):
-    days = parse_days(calendar)
-    if not days:
-        raise RuntimeError("contribution calendar returned 0 weeks — source looks broken")
+    for i, (name, lang, when) in enumerate(repos):
+        yy = first_repo_y + i * 26
+        out.append('    <circle cx="%d" cy="%d" r="2.5" fill="%s"/>' % (LEFT, yy - 4, CYAN))
+        out.append('    <text x="%d" y="%d" font-size="14" fill="%s">%s</text>' % (TEXT_X, yy, TEXT, escape(name)))
+        out.append('    <text x="%d" y="%d" font-size="11" fill="%s" text-anchor="end">%s \u00b7 %s</text>'
+                   % (RIGHT, yy, MUTED, escape(lang), escape(when)))
 
-    total = int(calendar.get("totalContributions", 0))
-    active = sum(1 for d in days if d["count"] > 0)
-    current, longest = streaks(days)
-
-    # ---- self-check: distinguish "0 hits" from "scanner failed" ------------
-    sys.stderr.write(
-        f"[activity-card] user={user} weeks={len(calendar.get('weeks', []))} "
-        f"days={len(days)} active_days={active} total={total} "
-        f"streak={current}/{longest}\n"
-    )
-    if len(days) < 300:
-        raise RuntimeError(
-            f"only {len(days)} days returned (expected ~371) — calendar looks truncated"
-        )
-
-    # ---- layout -------------------------------------------------------------
-    cell, gap = 10, 3
-    step = cell + gap
-    cols = 53
-    left, top = 46, 56
-    grid_w = cols * step - gap
-    grid_h = 7 * step - gap
-    width = left + grid_w + 22
-    height = top + grid_h + 40
-
-    # Grid starts on the Sunday of the first week.
-    first = days[0]["date"]
-    start = first - dt.timedelta(days=first.weekday() + 1 if first.weekday() != 6 else 0)
-    by_date = {d["date"]: d for d in days}
-
-    out = []
-    a = out.append
-    a(f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
-      f'viewBox="0 0 {width} {height}" role="img" '
-      f'aria-label="{html.escape(user)} GitHub activity">')
-    a('<defs><style>'
-      'text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}'
-      '</style></defs>')
-    a(f'<rect width="{width}" height="{height}" rx="10" fill="#0d1117" '
-      f'stroke="#30363d"/>')
-
-    # Header
-    a(f'<text x="20" y="30" fill="#e6edf3" font-size="15" font-weight="700">'
-      f'{html.escape(user)}\'s GitHub activity</text>')
-    a(f'<text x="20" y="48" fill="#8b949e" font-size="11">'
-      f'{total:,} contributions in the last year</text>')
-
-    # Month labels
-    seen_months = {}
-    for d in days:
-        key = (d["date"].year, d["date"].month)
-        if key not in seen_months:
-            col = (d["date"] - start).days // 7
-            seen_months[key] = col
-    for (year, month), col in seen_months.items():
-        if 0 <= col <= cols - 2:
-            a(f'<text x="{left + col * step}" y="{top - 8}" fill="#8b949e" '
-              f'font-size="10">{MONTHS[month - 1]}</text>')
-
-    # Cells
-    for col in range(cols):
-        for row in range(7):
-            date = start + dt.timedelta(weeks=col, days=row)
-            d = by_date.get(date)
-            level = d["level"] if d else "NONE"
-            color = LEVEL_COLOR.get(level, LEVEL_COLOR["NONE"])
-            x = left + col * step
-            y = top + row * step
-            title = f'{date.isoformat()}: {d["count"]} contribution(s)' if d else date.isoformat()
-            a(f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" rx="2" '
-              f'fill="{color}" stroke="{LEVEL_BORDER}" stroke-width="0.6">'
-              f'<title>{html.escape(title)}</title></rect>')
-
-    # Legend
-    legend_y = top + grid_h + 22
-    a(f'<text x="{left}" y="{legend_y + 8}" fill="#8b949e" font-size="10">Less</text>')
-    for i, level in enumerate(["NONE", "FIRST_QUARTILE", "SECOND_QUARTILE",
-                               "THIRD_QUARTILE", "FOURTH_QUARTILE"]):
-        a(f'<rect x="{left + 30 + i * 13}" y="{legend_y}" width="10" height="10" rx="2" '
-          f'fill="{LEVEL_COLOR[level]}" stroke="{LEVEL_BORDER}" stroke-width="0.6"/>')
-    a(f'<text x="{left + 30 + 5 * 13 + 4}" y="{legend_y + 8}" fill="#8b949e" '
-      f'font-size="10">More</text>')
-
-    # Right-side summary
-    rx = left + grid_w + 14
-    a(f'<text x="{rx}" y="{top + 14}" fill="#e6edf3" font-size="11" font-weight="700">'
-      f'{active} active days</text>')
-    a(f'<text x="{rx}" y="{top + 32}" fill="#8b949e" font-size="10">'
-      f'streak {current} / max {longest}</text>')
-
-    a('</svg>')
+    out.append("  </g>")
+    out.append("</svg>")
     return "\n".join(out) + "\n"
 
 
 def main():
-    if not TOKEN:
-        sys.stderr.write(
-            "[activity-card] FATAL: GITHUB_TOKEN is empty — cannot read the "
-            "contribution calendar (this is a config failure, not 0 contributions)\n"
-        )
-        return 1
+    limit = int(os.environ.get("LIMIT", "5"))
     try:
-        calendar = gql(QUERY, {"login": USER})
-        svg = render(calendar, USER)
-    except Exception as exc:  # noqa: BLE001
-        sys.stderr.write(f"[activity-card] FATAL: {exc}\n")
+        events = get("/users/%s/events/public?per_page=40" % USER)
+        repos = get("/users/%s/repos?sort=pushed&per_page=6" % USER)
+    except Exception as exc:  # keep the previous card rather than shipping a broken one
+        print("fetch failed: %s" % exc, file=sys.stderr)
         return 1
 
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    seen, picked = set(), []
+    for ev in events:
+        line = describe(ev)
+        if line in seen:
+            continue
+        seen.add(line)
+        picked.append((ellipsize(line), ago(ev["created_at"])))
+        if len(picked) >= limit:
+            break
+
+    repo_rows = [(r["name"], r.get("language") or "mixed", ago(r.get("pushed_at")))
+                 for r in repos if r["name"] != USER and not r.get("fork")]
+    if not repo_rows:
+        repo_rows = [(r["name"], r.get("language") or "mixed", ago(r.get("pushed_at")))
+                     for r in repos if r["name"] != USER]
+
+    svg = build(picked, repo_rows[:3], "updated " + dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d"))
+    old = open(OUT, encoding="utf-8").read() if p.exists(OUT) else ""
+    if svg == old:
+        print("no change")
+        return 0
     with open(OUT, "w", encoding="utf-8") as fh:
         fh.write(svg)
-    sys.stderr.write(f"[activity-card] wrote {OUT} ({len(svg)} bytes)\n")
+    print("wrote", OUT)
     return 0
 
 
