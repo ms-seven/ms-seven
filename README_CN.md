@@ -115,6 +115,18 @@
 
 ---
 
+## GitHub 活跃度
+
+<div align="center">
+
+<img src="https://raw.githubusercontent.com/ms-seven/ms-seven/main/assets/activity.svg" alt="ms-seven 近一年的 GitHub 活动" width="754" />
+
+<sub>近 52 周的提交活动 · 由 GitHub Actions 每日自动更新</sub>
+
+</div>
+
+---
+
 ## 联系我
 
 <div align="center">

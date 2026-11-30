@@ -115,6 +115,18 @@ Three bilingual (EN / 中文) projects built from real CRC pain points — every
 
 ---
 
+## GitHub Activity
+
+<div align="center">
+
+<img src="https://raw.githubusercontent.com/ms-seven/ms-seven/main/assets/activity.svg" alt="ms-seven's GitHub activity in the last year" width="754" />
+
+<sub>Contribution activity over the last 52 weeks · auto-refreshed daily by GitHub Actions</sub>
+
+</div>
+
+---
+
 ## Connect
 
 <div align="center">
