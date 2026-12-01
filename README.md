@@ -1,7 +1,7 @@
 <div align="center">
 
 <a href="https://github.com/ms-seven/ms-seven/blob/main/README_CN.md"><img src="https://img.shields.io/badge/中文-Chinese-e74c3c?style=for-the-badge" alt="中文" /></a>
-<img src="https://img.shields.io/badge/EN-English-2ea043?style=for-the-badge" alt="English" />
+<a href="https://github.com/ms-seven/ms-seven/blob/main/README.md"><img src="https://img.shields.io/badge/EN-English-2ea043?style=for-the-badge" alt="English" /></a>
 
 <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=24&pause=1100&color=3fb950&center=true&vCenter=true&width=780&lines=Clinical%20Research%20Coordinator;CRC%20Supervisor%20%7C%2010%2B%20Years;GCP%20Compliance%20%26%20Data%20Integrity;Multi-Center%20Trial%20Expert" alt="Clinical Research Coordinator" width="780" />
 

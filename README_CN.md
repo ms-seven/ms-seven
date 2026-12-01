@@ -1,7 +1,7 @@
 <div align="center">
 
 <a href="https://github.com/ms-seven/ms-seven/blob/main/README.md"><img src="https://img.shields.io/badge/EN-English-2ea043?style=for-the-badge" alt="English" /></a>
-<img src="https://img.shields.io/badge/中文-Chinese-e74c3c?style=for-the-badge" alt="中文" />
+<a href="https://github.com/ms-seven/ms-seven/blob/main/README_CN.md"><img src="https://img.shields.io/badge/中文-Chinese-e74c3c?style=for-the-badge" alt="中文" /></a>
 
 <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=24&pause=1100&color=3fb950&center=true&vCenter=true&width=680&lines=%E4%B8%B4%E5%BA%8A%E8%AF%95%E9%AA%8C%E5%8D%8F%E8%B0%83%E5%91%98;CRC%20%E4%B8%BB%E7%AE%A1%20%7C%2010%2B%20%E5%B9%B4%E7%BB%8F%E9%AA%8C;GCP%20%E5%90%88%E8%A7%84%20%26%20%E6%95%B0%E6%8D%AE%E5%AE%8C%E6%95%B4%E6%80%A7;%E5%A4%9A%E4%B8%AD%E5%BF%83%E8%AF%95%E9%AA%8C%E4%B8%93%E5%AE%B6" alt="临床试验协调员" width="680" />
 
