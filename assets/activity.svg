@@ -9,31 +9,31 @@
   <rect x="0.5" y="0.5" width="879" height="1.5" rx="1" fill="url(#edge)"/>
   <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
     <text x="28" y="40" font-size="11" letter-spacing="2.2" fill="#93a1b8">RECENT ACTIVITY</text>
-    <text x="852" y="40" font-size="11" fill="#93a1b8" text-anchor="end">updated 2026-12-01</text>
+    <text x="852" y="40" font-size="11" fill="#93a1b8" text-anchor="end">updated 2026-12-02</text>
     <circle cx="32" cy="70" r="3" fill="#3fb950"/>
-    <text x="50" y="74" font-size="14" fill="#e8edf5">pushed 0 commits to ms-seven.github.io</text>
-    <text x="852" y="74" font-size="11" fill="#93a1b8" text-anchor="end">22h ago</text>
+    <text x="50" y="74" font-size="14" fill="#e8edf5">created branch crc-sop-templates</text>
+    <text x="852" y="74" font-size="11" fill="#93a1b8" text-anchor="end">17h ago</text>
     <circle cx="32" cy="97" r="3" fill="#3fb950"/>
-    <text x="50" y="101" font-size="14" fill="#e8edf5">pushed 0 commits to ms-seven</text>
-    <text x="852" y="101" font-size="11" fill="#93a1b8" text-anchor="end">15h ago</text>
+    <text x="50" y="101" font-size="14" fill="#e8edf5">created branch ms-seven</text>
+    <text x="852" y="101" font-size="11" fill="#93a1b8" text-anchor="end">1d ago</text>
     <circle cx="32" cy="124" r="3" fill="#3fb950"/>
     <text x="50" y="128" font-size="14" fill="#e8edf5">delete in ms-seven</text>
-    <text x="852" y="128" font-size="11" fill="#93a1b8" text-anchor="end">16h ago</text>
+    <text x="852" y="128" font-size="11" fill="#93a1b8" text-anchor="end">1d ago</text>
     <circle cx="32" cy="151" r="3" fill="#3fb950"/>
-    <text x="50" y="155" font-size="14" fill="#e8edf5">created branch trial-dashboard-demo</text>
+    <text x="50" y="155" font-size="14" fill="#e8edf5">pushed 0 commits to ms-seven</text>
     <text x="852" y="155" font-size="11" fill="#93a1b8" text-anchor="end">1d ago</text>
     <circle cx="32" cy="178" r="3" fill="#3fb950"/>
-    <text x="50" y="182" font-size="14" fill="#e8edf5">created branch ms-seven</text>
-    <text x="852" y="182" font-size="11" fill="#93a1b8" text-anchor="end">16h ago</text>
+    <text x="50" y="182" font-size="14" fill="#e8edf5">pushed 0 commits to care-crc.github.io</text>
+    <text x="852" y="182" font-size="11" fill="#93a1b8" text-anchor="end">15h ago</text>
     <text x="28" y="221" font-size="11" letter-spacing="2.2" fill="#93a1b8">PUBLIC REPOS</text>
     <circle cx="32" cy="247" r="2.5" fill="#39d0d8"/>
-    <text x="50" y="251" font-size="14" fill="#e8edf5">ms-seven.github.io</text>
-    <text x="852" y="251" font-size="11" fill="#93a1b8" text-anchor="end">HTML · 22h ago</text>
+    <text x="50" y="251" font-size="14" fill="#e8edf5">trial-dashboard-demo</text>
+    <text x="852" y="251" font-size="11" fill="#93a1b8" text-anchor="end">HTML · 15h ago</text>
     <circle cx="32" cy="273" r="2.5" fill="#39d0d8"/>
-    <text x="50" y="277" font-size="14" fill="#e8edf5">clinical-trial-glossary</text>
-    <text x="852" y="277" font-size="11" fill="#93a1b8" text-anchor="end">HTML · 1d ago</text>
+    <text x="50" y="277" font-size="14" fill="#e8edf5">visit-window-calculator</text>
+    <text x="852" y="277" font-size="11" fill="#93a1b8" text-anchor="end">Python · 15h ago</text>
     <circle cx="32" cy="299" r="2.5" fill="#39d0d8"/>
-    <text x="50" y="303" font-size="14" fill="#e8edf5">trial-dashboard-demo</text>
-    <text x="852" y="303" font-size="11" fill="#93a1b8" text-anchor="end">HTML · 1d ago</text>
+    <text x="50" y="303" font-size="14" fill="#e8edf5">clinical-trial-glossary</text>
+    <text x="852" y="303" font-size="11" fill="#93a1b8" text-anchor="end">HTML · 15h ago</text>
   </g>
 </svg>
