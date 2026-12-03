@@ -98,17 +98,19 @@ def ellipsize(text, limit=58):
 
 
 def build(events, repos, stamp):
-    y = TOP + 34
-    rows = []
-    for line, when in events:
-        rows.append((y, "event", line, when))
-        y += LINE
-    if not events:
-        rows.append((y, "empty", "nothing public yet", ""))
-        y += LINE
+    # --- RECENT ACTIVITY block disabled (kept, not deleted) ---
+    # y = TOP + 34
+    # rows = []
+    # for line, when in events:
+    #     rows.append((y, "event", line, when))
+    #     y += LINE
+    # if not events:
+    #     rows.append((y, "empty", "nothing public yet", ""))
+    #     y += LINE
 
-    repo_label_y = y + 12
-    first_repo_y = repo_label_y + 30
+    # Only PUBLIC REPOS is rendered now: pin its label to the top.
+    repo_label_y = TOP
+    first_repo_y = repo_label_y + 34
     height = (first_repo_y + 26 * max(len(repos) - 1, 0) + 26) if repos else repo_label_y + 30
 
     out = [
@@ -124,22 +126,23 @@ def build(events, repos, stamp):
         % (WIDTH - 1, height - 1, CARD, EDGE),
         '  <rect x="0.5" y="0.5" width="%d" height="1.5" rx="1" fill="url(#edge)"/>' % (WIDTH - 1),
         '  <g font-family="%s">' % MONO,
-        '    <text x="%d" y="%d" font-size="11" letter-spacing="2.2" fill="%s">RECENT ACTIVITY</text>'
-        % (LEFT - 4, TOP, MUTED),
+        # '    <text x="%d" y="%d" font-size="11" letter-spacing="2.2" fill="%s">RECENT ACTIVITY</text>'
+        # % (LEFT - 4, TOP, MUTED),
         '    <text x="%d" y="%d" font-size="11" fill="%s" text-anchor="end">%s</text>'
         % (RIGHT, TOP, MUTED, escape(stamp)),
     ]
 
-    for row in rows:
-        if row[1] == "event":
-            yy, _kind, line, when = row
-            out.append('    <circle cx="%d" cy="%d" r="3" fill="%s"/>' % (LEFT, yy - 4, ACCENT))
-            out.append('    <text x="%d" y="%d" font-size="14" fill="%s">%s</text>' % (TEXT_X, yy, TEXT, escape(line)))
-            out.append('    <text x="%d" y="%d" font-size="11" fill="%s" text-anchor="end">%s</text>'
-                       % (RIGHT, yy, MUTED, escape(when)))
-        else:
-            yy, _kind, line, _ = row
-            out.append('    <text x="%d" y="%d" font-size="14" fill="%s">%s</text>' % (TEXT_X, yy, MUTED, escape(line)))
+    # --- event row rendering disabled (kept, not deleted) ---
+    # for row in rows:
+    #     if row[1] == "event":
+    #         yy, _kind, line, when = row
+    #         out.append('    <circle cx="%d" cy="%d" r="3" fill="%s"/>' % (LEFT, yy - 4, ACCENT))
+    #         out.append('    <text x="%d" y="%d" font-size="14" fill="%s">%s</text>' % (TEXT_X, yy, TEXT, escape(line)))
+    #         out.append('    <text x="%d" y="%d" font-size="11" fill="%s" text-anchor="end">%s</text>'
+    #                    % (RIGHT, yy, MUTED, escape(when)))
+    #     else:
+    #         yy, _kind, line, _ = row
+    #         out.append('    <text x="%d" y="%d" font-size="14" fill="%s">%s</text>' % (TEXT_X, yy, MUTED, escape(line)))
 
     out.append('    <text x="%d" y="%d" font-size="11" letter-spacing="2.2" fill="%s">PUBLIC REPOS</text>'
                % (LEFT - 4, repo_label_y, MUTED))
@@ -157,23 +160,24 @@ def build(events, repos, stamp):
 
 
 def main():
-    limit = int(os.environ.get("LIMIT", "5"))
+    # --- RECENT ACTIVITY data fetch disabled (kept, not deleted) ---
+    # events = get("/users/%s/events/public?per_page=40" % USER)
     try:
-        events = get("/users/%s/events/public?per_page=40" % USER)
         repos = get("/users/%s/repos?sort=pushed&per_page=6" % USER)
     except Exception as exc:  # keep the previous card rather than shipping a broken one
         print("fetch failed: %s" % exc, file=sys.stderr)
         return 1
 
-    seen, picked = set(), []
-    for ev in events:
-        line = describe(ev)
-        if line in seen:
-            continue
-        seen.add(line)
-        picked.append((ellipsize(line), ago(ev["created_at"])))
-        if len(picked) >= limit:
-            break
+    # seen, picked = set(), []
+    # for ev in events:
+    #     line = describe(ev)
+    #     if line in seen:
+    #         continue
+    #     seen.add(line)
+    #     picked.append((ellipsize(line), ago(ev["created_at"])))
+    #     if len(picked) >= limit:
+    #         break
+    picked = []  # no activity rows; only PUBLIC REPOS is rendered
 
     repo_rows = [(r["name"], r.get("language") or "mixed", ago(r.get("pushed_at")))
                  for r in repos if r["name"] != USER and not r.get("fork")]

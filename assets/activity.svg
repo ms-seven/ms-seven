@@ -1,39 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="880" height="329" viewBox="0 0 880 329" role="img" aria-label="recent GitHub activity">
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="152" viewBox="0 0 880 152" role="img" aria-label="recent GitHub activity">
   <defs>
     <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0%" stop-color="#3fb950" stop-opacity="0.55"/>
       <stop offset="100%" stop-color="#3fb950" stop-opacity="0"/>
     </linearGradient>
   </defs>
-  <rect x="0.5" y="0.5" width="879" height="328" rx="10" fill="#070b16" stroke="#1f3547"/>
+  <rect x="0.5" y="0.5" width="879" height="151" rx="10" fill="#070b16" stroke="#1f3547"/>
   <rect x="0.5" y="0.5" width="879" height="1.5" rx="1" fill="url(#edge)"/>
   <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
-    <text x="28" y="40" font-size="11" letter-spacing="2.2" fill="#93a1b8">RECENT ACTIVITY</text>
     <text x="852" y="40" font-size="11" fill="#93a1b8" text-anchor="end">updated 2026-12-03</text>
-    <circle cx="32" cy="70" r="3" fill="#3fb950"/>
-    <text x="50" y="74" font-size="14" fill="#e8edf5">pushed 0 commits to trial-dashboard-demo</text>
-    <text x="852" y="74" font-size="11" fill="#93a1b8" text-anchor="end">1d ago</text>
-    <circle cx="32" cy="97" r="3" fill="#3fb950"/>
-    <text x="50" y="101" font-size="14" fill="#e8edf5">created branch clinical-trial-glossary</text>
-    <text x="852" y="101" font-size="11" fill="#93a1b8" text-anchor="end">1d ago</text>
-    <circle cx="32" cy="124" r="3" fill="#3fb950"/>
-    <text x="50" y="128" font-size="14" fill="#e8edf5">created branch care-crc.github.io</text>
-    <text x="852" y="128" font-size="11" fill="#93a1b8" text-anchor="end">1d ago</text>
-    <circle cx="32" cy="151" r="3" fill="#3fb950"/>
-    <text x="50" y="155" font-size="14" fill="#e8edf5">created branch crc-sop-templates</text>
-    <text x="852" y="155" font-size="11" fill="#93a1b8" text-anchor="end">1d ago</text>
-    <circle cx="32" cy="178" r="3" fill="#3fb950"/>
-    <text x="50" y="182" font-size="14" fill="#e8edf5">created branch ms-seven</text>
-    <text x="852" y="182" font-size="11" fill="#93a1b8" text-anchor="end">2d ago</text>
-    <text x="28" y="221" font-size="11" letter-spacing="2.2" fill="#93a1b8">PUBLIC REPOS</text>
-    <circle cx="32" cy="247" r="2.5" fill="#39d0d8"/>
-    <text x="50" y="251" font-size="14" fill="#e8edf5">trial-dashboard-demo</text>
-    <text x="852" y="251" font-size="11" fill="#93a1b8" text-anchor="end">HTML · 1d ago</text>
-    <circle cx="32" cy="273" r="2.5" fill="#39d0d8"/>
-    <text x="50" y="277" font-size="14" fill="#e8edf5">visit-window-calculator</text>
-    <text x="852" y="277" font-size="11" fill="#93a1b8" text-anchor="end">Python · 1d ago</text>
-    <circle cx="32" cy="299" r="2.5" fill="#39d0d8"/>
-    <text x="50" y="303" font-size="14" fill="#e8edf5">clinical-trial-glossary</text>
-    <text x="852" y="303" font-size="11" fill="#93a1b8" text-anchor="end">HTML · 1d ago</text>
+    <text x="28" y="40" font-size="11" letter-spacing="2.2" fill="#93a1b8">PUBLIC REPOS</text>
+    <circle cx="32" cy="70" r="2.5" fill="#39d0d8"/>
+    <text x="50" y="74" font-size="14" fill="#e8edf5">trial-dashboard-demo</text>
+    <text x="852" y="74" font-size="11" fill="#93a1b8" text-anchor="end">HTML · 1d ago</text>
+    <circle cx="32" cy="96" r="2.5" fill="#39d0d8"/>
+    <text x="50" y="100" font-size="14" fill="#e8edf5">visit-window-calculator</text>
+    <text x="852" y="100" font-size="11" fill="#93a1b8" text-anchor="end">Python · 1d ago</text>
+    <circle cx="32" cy="122" r="2.5" fill="#39d0d8"/>
+    <text x="50" y="126" font-size="14" fill="#e8edf5">clinical-trial-glossary</text>
+    <text x="852" y="126" font-size="11" fill="#93a1b8" text-anchor="end">HTML · 1d ago</text>
   </g>
 </svg>
