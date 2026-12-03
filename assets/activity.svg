@@ -12,12 +12,12 @@
     <text x="28" y="40" font-size="11" letter-spacing="2.2" fill="#93a1b8">PUBLIC REPOS</text>
     <circle cx="32" cy="70" r="2.5" fill="#39d0d8"/>
     <text x="50" y="74" font-size="14" fill="#e8edf5">trial-dashboard-demo</text>
-    <text x="852" y="74" font-size="11" fill="#93a1b8" text-anchor="end">HTML · 1d ago</text>
+    <text x="852" y="74" font-size="11" fill="#93a1b8" text-anchor="end">HTML · 2d ago</text>
     <circle cx="32" cy="96" r="2.5" fill="#39d0d8"/>
     <text x="50" y="100" font-size="14" fill="#e8edf5">visit-window-calculator</text>
-    <text x="852" y="100" font-size="11" fill="#93a1b8" text-anchor="end">Python · 1d ago</text>
+    <text x="852" y="100" font-size="11" fill="#93a1b8" text-anchor="end">Python · 2d ago</text>
     <circle cx="32" cy="122" r="2.5" fill="#39d0d8"/>
     <text x="50" y="126" font-size="14" fill="#e8edf5">clinical-trial-glossary</text>
-    <text x="852" y="126" font-size="11" fill="#93a1b8" text-anchor="end">HTML · 1d ago</text>
+    <text x="852" y="126" font-size="11" fill="#93a1b8" text-anchor="end">HTML · 2d ago</text>
   </g>
 </svg>
