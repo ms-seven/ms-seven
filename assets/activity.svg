@@ -8,16 +8,16 @@
   <rect x="0.5" y="0.5" width="879" height="151" rx="10" fill="#070b16" stroke="#1f3547"/>
   <rect x="0.5" y="0.5" width="879" height="1.5" rx="1" fill="url(#edge)"/>
   <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
-    <text x="852" y="40" font-size="11" fill="#93a1b8" text-anchor="end">updated 2026-12-04</text>
+    <text x="852" y="40" font-size="11" fill="#93a1b8" text-anchor="end">updated 2026-12-05</text>
     <text x="28" y="40" font-size="11" letter-spacing="2.2" fill="#93a1b8">PUBLIC REPOS</text>
     <circle cx="32" cy="70" r="2.5" fill="#39d0d8"/>
     <text x="50" y="74" font-size="14" fill="#e8edf5">trial-dashboard-demo</text>
-    <text x="852" y="74" font-size="11" fill="#93a1b8" text-anchor="end">HTML · 2d ago</text>
+    <text x="852" y="74" font-size="11" fill="#93a1b8" text-anchor="end">HTML · 3d ago</text>
     <circle cx="32" cy="96" r="2.5" fill="#39d0d8"/>
     <text x="50" y="100" font-size="14" fill="#e8edf5">visit-window-calculator</text>
-    <text x="852" y="100" font-size="11" fill="#93a1b8" text-anchor="end">Python · 2d ago</text>
+    <text x="852" y="100" font-size="11" fill="#93a1b8" text-anchor="end">Python · 3d ago</text>
     <circle cx="32" cy="122" r="2.5" fill="#39d0d8"/>
     <text x="50" y="126" font-size="14" fill="#e8edf5">clinical-trial-glossary</text>
-    <text x="852" y="126" font-size="11" fill="#93a1b8" text-anchor="end">HTML · 2d ago</text>
+    <text x="852" y="126" font-size="11" fill="#93a1b8" text-anchor="end">HTML · 3d ago</text>
   </g>
 </svg>
